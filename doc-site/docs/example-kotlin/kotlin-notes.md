@@ -13,7 +13,7 @@ description: example-kotlin 與 starters_example 在語言、建構工具、測�
 
 | 面向 | starters_example | example-kotlin |
 |---|---|---|
-| 語言 | Java 17 | Kotlin 2.2.x |
+| 語言 | Java 17 | Kotlin 2.4.x |
 | 建構工具 | Maven（`pom.xml`、`mvnw`） | Gradle Kotlin DSL（`build.gradle.kts`、`gradlew`） |
 | 測試框架 | JUnit 5 + Spring Test | Kotest（`FunSpec` + `kotest-extensions-spring` 的 `SpringExtension`） |
 | 樣板簡化 | Lombok（`@Slf4j`、`@Data` 等） | Kotlin 慣例（`val/var`、字串模板、單運算式函式），不使用 Lombok |
@@ -26,9 +26,9 @@ description: example-kotlin 與 starters_example 在語言、建構工具、測�
 plugins {
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.2.0"
-    kotlin("plugin.spring") version "2.2.0"   // 對 @Configuration/@Component 等套用 all-open
-    kotlin("plugin.jpa") version "2.2.0"      // 對 @Entity 產生無參建構子（no-arg）
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.spring") version "2.4.21"   // 對 @Configuration/@Component 等套用 all-open
+    kotlin("plugin.jpa") version "2.4.21"      // 對 @Entity 產生無參建構子（no-arg）
 }
 
 java {

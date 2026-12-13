@@ -4,7 +4,7 @@
 展示 zipe-spring-boot-starters 各模組在 Kotlin 專案中的使用方式。功能與 `starters_example`
 完全對齊（相同的類別、端點、Service 與測試情境），差別僅在語言、建構工具與測試框架。
 
-- **語言：** Kotlin 2.2.x
+- **語言：** Kotlin 2.4.x
 - **平台：** Spring Boot 4.2.0 / Java 17（bytecode target 17）
 - **建構工具：** Gradle（Kotlin DSL，`build.gradle.kts`）
 - **Starter 版本：** `io.github.a09090443:*-spring-boot-starter:4.2.0.1`（七個 starter）
@@ -58,7 +58,7 @@ cd example-kotlin
 
 | 面向 | starters_example | example-kotlin |
 |---|---|---|
-| 語言 | Java 17 | Kotlin 2.2.x |
+| 語言 | Java 17 | Kotlin 2.4.x |
 | 建構工具 | Maven（`pom.xml`、`mvnw`） | Gradle Kotlin DSL（`build.gradle.kts`、`gradlew`） |
 | 測試框架 | JUnit 5 + Spring Test | Kotest（`FunSpec` + `kotest-extensions-spring` 的 `SpringExtension`）|
 | 樣板簡化 | Lombok（`@Slf4j`、`@Data` 等） | Kotlin 慣例（`data class`、`val/var`、字串模板、單運算式函式），不使用 Lombok |

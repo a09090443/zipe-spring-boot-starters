@@ -13,7 +13,7 @@ description: starters_example 的 Kotlin 對應版，以 Kotlin + Gradle 1:1 重
 
 | 面向 | 內容 |
 |---|---|
-| 語言 | Kotlin 2.2.x |
+| 語言 | Kotlin 2.4.x |
 | 平台 | Spring Boot 4.2.0 / Java 17（bytecode target 17） |
 | 建構工具 | Gradle（Kotlin DSL，`build.gradle.kts`） |
 | 測試框架 | Kotest（`FunSpec` + `kotest-extensions-spring`） |
