@@ -5,9 +5,9 @@
 完全對齊（相同的類別、端點、Service 與測試情境），差別僅在語言、建構工具與測試框架。
 
 - **語言：** Kotlin 2.2.x
-- **平台：** Spring Boot 4.0.0 / Java 17（bytecode target 17）
+- **平台：** Spring Boot 4.2.0 / Java 17（bytecode target 17）
 - **建構工具：** Gradle（Kotlin DSL，`build.gradle.kts`）
-- **Starter 版本：** `io.github.a09090443:*-spring-boot-starter:4.0.0.1`（七個 starter）
+- **Starter 版本：** `io.github.a09090443:*-spring-boot-starter:4.2.0.1`（七個 starter）
 
 ## 涵蓋情境
 
@@ -43,7 +43,7 @@ cd example-kotlin
 ./gradlew test
 ```
 
-> 前置作業：本範例引用本地建構的 starter（`4.0.0.1`）。請先於專案根目錄執行
+> 前置作業：本範例引用本地建構的 starter（`4.2.0.1`）。請先於專案根目錄執行
 > `mvn -DskipTests install`，將七個 starter 安裝至本地 Maven Repository（`~/.m2`），
 > Gradle 才能透過 `mavenLocal()` 解析到。
 

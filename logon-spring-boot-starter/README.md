@@ -18,7 +18,7 @@ Spring Security 認證整合模組，以兩個正交設定組合登入方式：�
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>logon-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 

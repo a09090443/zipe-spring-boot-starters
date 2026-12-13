@@ -14,10 +14,10 @@ description: starters_example 的 Kotlin 對應版，以 Kotlin + Gradle 1:1 重
 | 面向 | 內容 |
 |---|---|
 | 語言 | Kotlin 2.2.x |
-| 平台 | Spring Boot 4.0.0 / Java 17（bytecode target 17） |
+| 平台 | Spring Boot 4.2.0 / Java 17（bytecode target 17） |
 | 建構工具 | Gradle（Kotlin DSL，`build.gradle.kts`） |
 | 測試框架 | Kotest（`FunSpec` + `kotest-extensions-spring`） |
-| Starter 座標 | `io.github.a09090443:*-spring-boot-starter:4.0.0.1`（七個 starter） |
+| Starter 座標 | `io.github.a09090443:*-spring-boot-starter:4.2.0.1`（七個 starter） |
 
 :::note 為何另存一份 Kotlin 範例
 `starters_example` 以 Java + Maven 呈現；`example-kotlin` 則保留相同功能，改以 Kotlin 慣例（`data class`、`val/var`、null 安全、不使用 Lombok）與 Gradle 建構，作為 Kotlin 專案引入這些 Starter 的參考實作。功能本身的詳細說明請參閱[整合範例教學](../integration/index.md)，本章節聚焦於 Kotlin 版的取得、啟動與語言層面的差異。

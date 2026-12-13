@@ -7,13 +7,13 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.0</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
     <groupId>io.github.a09090443</groupId>
     <artifactId>zipe-spring-boot-starters</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
     <packaging>pom</packaging>
     <name>zipe-spring-boot-starters</name>
     <description>Zipe 自製 Spring Boot Starter 集合</description>
@@ -73,8 +73,8 @@
         <jt400.version>20.0.6</jt400.version>
 
         <!-- web-service-starter 第三方版本 -->
-        <cxf-spring-boot-starter-jaxws.version>4.2.2</cxf-spring-boot-starter-jaxws.version>
-        <cxf-rt-databinding-jaxb.version>4.2.2</cxf-rt-databinding-jaxb.version>
+        <cxf-spring-boot-starter-jaxws.version>4.2.5</cxf-spring-boot-starter-jaxws.version>
+        <cxf-rt-databinding-jaxb.version>4.2.5</cxf-rt-databinding-jaxb.version>
         <jaxws-ri.version>4.0.1</jaxws-ri.version>
 
         <!-- logon-starter 第三方版本 -->

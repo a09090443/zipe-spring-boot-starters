@@ -21,7 +21,7 @@ cd zipe-spring-boot-starters
 
 ## 步驟二：取得 Starter 依賴
 
-`example-kotlin` 引用 `io.github.a09090443:*-spring-boot-starter:4.0.0.1`，`build.gradle.kts` 同時設定了 `mavenCentral()` 與 `mavenLocal()`。
+`example-kotlin` 引用 `io.github.a09090443:*-spring-boot-starter:4.2.0.1`，`build.gradle.kts` 同時設定了 `mavenCentral()` 與 `mavenLocal()`。
 
 - 若該版本已發布於 **Maven Central**，建構時會自動下載，無須額外步驟。
 - 若要以**本地原始碼**建構最新版 Starter（例如剛改過 starter 程式碼），請先於專案根目錄將七個 Starter 安裝至本地 Maven Repository，Gradle 才能透過 `mavenLocal()` 解析：
