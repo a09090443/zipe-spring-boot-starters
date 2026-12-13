@@ -11130,7 +11130,7 @@ LoggingFeature 會將完整 SOAP 訊息輸出至日誌，可能包含帳號密�
 - **客戶端解析失敗**：多半是命名空間不一致，請核對服務端介面與客戶端 WSDL 的 `targetNamespace`。
 - **CDATA 內容仍被跳脫**：確認 JAXB 模型 getter 上有 `@XmlJavaTypeAdapter(CdataAdapter.class)`；CDATA 攔截器已自動掛載，不需額外設定。
 - **認證未生效**：注意 `WebServiceClientUtil.invoke(username, password)` 目前存在 `isBlank` 邏輯反向的 bug，請改用手動方式將 `ClientLoginInterceptor` 加入 `client.getOutInterceptors()`。
-- **`javax` / `jakarta` 類別找不到**：Spring Boot 3.x 須使用 `jakarta.jws.*`，請移除舊版 `javax` 相依，並確認 CXF 版本為 4.0.x。
+- **`javax` / `jakarta` 類別找不到**：Spring Boot 4.x 須使用 `jakarta.jws.*`，請移除舊版 `javax` 相依，並確認 CXF 版本為 4.2.x（本專案使用 4.2.5）。
 - **`UserServiceImpl` 被業務專案掃描到**：本 starter jar 內含示範用的 `UserServiceImpl`（帶有 `@Component`），若業務專案的 component scan 範圍涵蓋 `com.zipe`，可能被自動掃描到。請將業務專案的 scan 範圍限縮至自身套件，或使用 `@ComponentScan(excludeFilters = ...)` 排除。
 
 :::tip 最佳實踐
