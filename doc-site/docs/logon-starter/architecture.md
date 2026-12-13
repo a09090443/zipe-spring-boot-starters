@@ -398,7 +398,7 @@ SecurityConfiguration
 
 ### 5.1 Auto-Configuration 入口
 
-Spring Boot 3.x 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 作為自動配置的註冊機制（取代舊版 `spring.factories`）。
+Spring Boot 4.2.x 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 作為自動配置的註冊機制（自 Spring Boot 3.x 起取代舊版 `spring.factories`，現行 4.2.x 沿用）。
 
 本模組的註冊檔內容：
 

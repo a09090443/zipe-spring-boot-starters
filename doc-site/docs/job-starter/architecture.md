@@ -392,7 +392,7 @@ QuartzJobFactory extends QuartzJobBean
 
 ### 5.1 SPI 入口
 
-Spring Boot 3.x 啟動時掃描所有 jar 中的以下檔案：
+Spring Boot 4.2.x 啟動時掃描所有 jar 中的以下檔案：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports

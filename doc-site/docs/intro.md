@@ -35,7 +35,7 @@ sidebar_position: 1
 | **建構工具** | Maven 3.8+ |
 
 :::note 為什麼是 Java 17？
-Spring Boot 3.x 系列已將最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
+自 Spring Boot 3.x 起，最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）；本套件現行使用的 Spring Boot 4.2.x 沿用 Java 17 基準與 `jakarta.*` 命名空間。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
 :::
 
 ## 快速引入

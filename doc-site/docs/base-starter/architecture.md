@@ -494,7 +494,7 @@ src/main/resources/META-INF/spring/
 com.zipe.autoconfiguration.BaseAutoConfiguration
 ```
 
-這是 **Spring Boot 3.x 的自動配置機制**（取代 Spring Boot 2.x 的 `spring.factories`）。應用啟動時，`AutoConfigurationImportSelector` 掃描 classpath 上所有 JAR 的此檔案，自動將 `BaseAutoConfiguration` 加入 Configuration 候選。
+這是 **Spring Boot 現行（4.2.x）的自動配置機制**（自 Spring Boot 3.x 起取代 Spring Boot 2.x 的 `spring.factories`，現行 4.2.x 沿用）。應用啟動時，`AutoConfigurationImportSelector` 掃描 classpath 上所有 JAR 的此檔案，自動將 `BaseAutoConfiguration` 加入 Configuration 候選。
 
 ### 5.2 類別層級的條件裝配
 
@@ -508,7 +508,7 @@ public class BaseAutoConfiguration { ... }
 
 | 元素 | 作用 |
 |---|---|
-| `@AutoConfiguration` | Spring Boot 3 專用注解，確保在引用方的 `@Configuration` 之後執行 |
+| `@AutoConfiguration` | Spring Boot 4.2.x 的自動配置專用注解，確保在引用方的 `@Configuration` 之後執行 |
 | `@PropertySource("classpath:resource.properties")` | 載入 Starter 內建預設值（`velocity.dir-path=template`） |
 | `@ConditionalOnClass(...)` | 兩個 Config 類位於 Starter JAR 中，幾乎永遠成立，主要作為 classpath 守衛 |
 | `@EnableConfigurationProperties` | 啟用 `@ConfigurationProperties` 綁定，讓 Config 類可被注入 |

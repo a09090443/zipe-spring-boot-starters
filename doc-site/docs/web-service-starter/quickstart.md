@@ -15,7 +15,7 @@ sidebar_position: 2
 - 對 SOAP / WSDL 有基本認識。
 
 :::note
-Spring Boot 3.x 已改用 `jakarta.jws.*` 命名空間，請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
+自 Spring Boot 3.x 起已改用 `jakarta.jws.*` 命名空間，現行 4.2.x 沿用；請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
 :::
 
 ## Step 1：安裝模組

@@ -14,7 +14,7 @@ sidebar_position: 4
 
 ### 發布服務端點
 
-以下示範定義一個訂單服務介面並完成發布。**服務介面需使用 `jakarta.jws.*` 命名空間**（Spring Boot 3.x）。
+以下示範定義一個訂單服務介面並完成發布。**服務介面需使用 `jakarta.jws.*` 命名空間**（Spring Boot 4.2.x）。
 
 ```java
 // OrderService.java

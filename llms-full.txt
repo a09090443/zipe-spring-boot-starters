@@ -495,7 +495,7 @@ src/main/resources/META-INF/spring/
 com.zipe.autoconfiguration.BaseAutoConfiguration
 ```
 
-這是 **Spring Boot 3.x 的自動配置機制**（取代 Spring Boot 2.x 的 `spring.factories`）。應用啟動時，`AutoConfigurationImportSelector` 掃描 classpath 上所有 JAR 的此檔案，自動將 `BaseAutoConfiguration` 加入 Configuration 候選。
+這是 **Spring Boot 現行（4.2.x）的自動配置機制**（自 Spring Boot 3.x 起取代 Spring Boot 2.x 的 `spring.factories`，現行 4.2.x 沿用）。應用啟動時，`AutoConfigurationImportSelector` 掃描 classpath 上所有 JAR 的此檔案，自動將 `BaseAutoConfiguration` 加入 Configuration 候選。
 
 ### 5.2 類別層級的條件裝配
 
@@ -509,7 +509,7 @@ public class BaseAutoConfiguration { ... }
 
 | 元素 | 作用 |
 |---|---|
-| `@AutoConfiguration` | Spring Boot 3 專用注解，確保在引用方的 `@Configuration` 之後執行 |
+| `@AutoConfiguration` | Spring Boot 4.2.x 的自動配置專用注解，確保在引用方的 `@Configuration` 之後執行 |
 | `@PropertySource("classpath:resource.properties")` | 載入 Starter 內建預設值（`velocity.dir-path=template`） |
 | `@ConditionalOnClass(...)` | 兩個 Config 類位於 Starter JAR 中，幾乎永遠成立，主要作為 classpath 守衛 |
 | `@EnableConfigurationProperties` | 啟用 `@ConfigurationProperties` 綁定，讓 Config 類可被注入 |
@@ -2593,7 +2593,7 @@ com.zipe.autoconfiguration.DataSourceConfigAutoConfiguration
 com.zipe.autoconfiguration.DataSourceAspectAutoConfiguration
 ```
 
-Spring Boot 3.x 啟動時掃描此檔案，依序載入兩個 AutoConfiguration 類別，使 Starter 在引用方無需任何額外設定的情況下自動生效。
+Spring Boot 4.2.x 啟動時掃描此檔案，依序載入兩個 AutoConfiguration 類別，使 Starter 在引用方無需任何額外設定的情況下自動生效。
 
 ### 5.2 條件註解
 
@@ -6332,7 +6332,7 @@ CXF 會根據介面與實作上的 JAX-WS 注解（`@WebService`、`@WebMethod`�
 | **建構工具** | Maven 3.8+ |
 
 :::note 為什麼是 Java 17？
-Spring Boot 3.x 系列已將最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
+自 Spring Boot 3.x 起，最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）；本套件現行使用的 Spring Boot 4.2.x 沿用 Java 17 基準與 `jakarta.*` 命名空間。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
 :::
 
 ## 快速引入
@@ -6779,7 +6779,7 @@ QuartzJobFactory extends QuartzJobBean
 
 ### 5.1 SPI 入口
 
-Spring Boot 3.x 啟動時掃描所有 jar 中的以下檔案：
+Spring Boot 4.2.x 啟動時掃描所有 jar 中的以下檔案：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
@@ -8411,7 +8411,7 @@ SecurityConfiguration
 
 ### 5.1 Auto-Configuration 入口
 
-Spring Boot 3.x 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 作為自動配置的註冊機制（取代舊版 `spring.factories`）。
+Spring Boot 4.2.x 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 作為自動配置的註冊機制（自 Spring Boot 3.x 起取代舊版 `spring.factories`，現行 4.2.x 沿用）。
 
 本模組的註冊檔內容：
 
@@ -10344,7 +10344,7 @@ com.zipe.autoconfiguration.CxfConfigAutoConfiguration
 com.zipe.autoconfiguration.WebServiceRegisterAutoConfiguration
 ```
 
-Spring Boot 3.x 在應用程式啟動時掃描此檔，將兩個類別加入自動配置流程。**業務專案不需要任何 `@Import` 或 `@ComponentScan`**，只需引入 Maven 依賴即可啟用。
+Spring Boot 4.2.x 在應用程式啟動時掃描此檔，將兩個類別加入自動配置流程。**業務專案不需要任何 `@Import` 或 `@ComponentScan`**，只需引入 Maven 依賴即可啟用。
 
 ---
 
@@ -10810,7 +10810,7 @@ WSDL URL 由以下兩部分組成：
 
 ### 發布服務端點
 
-以下示範定義一個訂單服務介面並完成發布。**服務介面需使用 `jakarta.jws.*` 命名空間**（Spring Boot 3.x）。
+以下示範定義一個訂單服務介面並完成發布。**服務介面需使用 `jakarta.jws.*` 命名空間**（Spring Boot 4.2.x）。
 
 ```java
 // OrderService.java
@@ -11212,7 +11212,7 @@ LoggingFeature 會將完整 SOAP 訊息輸出至日誌，可能包含帳號密�
 - 對 SOAP / WSDL 有基本認識。
 
 :::note
-Spring Boot 3.x 已改用 `jakarta.jws.*` 命名空間，請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
+自 Spring Boot 3.x 起已改用 `jakarta.jws.*` 命名空間，現行 4.2.x 沿用；請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
 :::
 
 ## Step 1：安裝模組
@@ -11418,7 +11418,7 @@ web-spring-boot-starter/
 |---|---|
 | `advice` | 使用 Spring `ResponseBodyAdvice` 攔截標有 `@ResponseResultBody` 的回傳值，包裝成 `Result<T>`；同時以 `@ExceptionHandler` 統一處理 `ResultException` 及其他未知例外 |
 | `annotation` | 定義 `@ResponseResultBody` 複合注解；因其 meta-annotation 包含 `@ResponseBody`，標注後同時使方法成為 JSON 回應 |
-| `autoconfiguration` | Spring Boot 3.x AutoConfiguration 三個入口類別；透過條件注解決定是否啟用 JSP / Thymeleaf / Tomcat 客製化 |
+| `autoconfiguration` | Spring Boot 4.2.x AutoConfiguration 三個入口類別；透過條件注解決定是否啟用 JSP / Thymeleaf / Tomcat 客製化 |
 | `base/controller` | 抽象基礎類別，注入 `MessageSource` 與 `Environment`；子類別必須實作 `initPage()` 以強制提供首頁路由 |
 | `config` | `@ConfigurationProperties` 屬性綁定 POJO；分為四個獨立設定組，由 `WebPropertyConfig` 聚合 |
 | `controller` | 隨 Starter 打包的範例 Controller；`RestfulController` 示範 `@ResponseResultBody` 各種回傳型別；`WebController` 示範視圖跳轉 |
@@ -11723,7 +11723,7 @@ sequenceDiagram
 
 ### 5.1 登記檔
 
-Spring Boot 3.x 透過讀取以下檔案自動載入 AutoConfiguration 類別（無需 `@SpringBootApplication` 手動掃描）：
+Spring Boot 4.2.x 透過讀取以下檔案自動載入 AutoConfiguration 類別（無需 `@SpringBootApplication` 手動掃描）：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
