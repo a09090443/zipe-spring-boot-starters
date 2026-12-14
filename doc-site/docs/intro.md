@@ -31,11 +31,11 @@ sidebar_position: 1
 | 項目 | 需求版本 |
 |---|---|
 | **Java** | 17 以上（建議使用 JDK 17 LTS） |
-| **Spring Boot** | 4.0.x |
+| **Spring Boot** | 4.2.x |
 | **建構工具** | Maven 3.8+ |
 
 :::note 為什麼是 Java 17？
-Spring Boot 3.x 系列已將最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
+自 Spring Boot 3.x 起，最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）；本套件現行使用的 Spring Boot 4.2.x 沿用 Java 17 基準與 `jakarta.*` 命名空間。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
 :::
 
 ## 快速引入
@@ -62,7 +62,7 @@ cd base-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>base-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 

@@ -379,7 +379,7 @@ com.zipe.autoconfiguration.CxfConfigAutoConfiguration
 com.zipe.autoconfiguration.WebServiceRegisterAutoConfiguration
 ```
 
-Spring Boot 3.x 在應用程式啟動時掃描此檔，將兩個類別加入自動配置流程。**業務專案不需要任何 `@Import` 或 `@ComponentScan`**，只需引入 Maven 依賴即可啟用。
+Spring Boot 4.2.x 在應用程式啟動時掃描此檔，將兩個類別加入自動配置流程。**業務專案不需要任何 `@Import` 或 `@ComponentScan`**，只需引入 Maven 依賴即可啟用。
 
 ---
 

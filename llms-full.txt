@@ -31,7 +31,7 @@ This file contains all documentation content in a single document following the 
 
 ```
 base-spring-boot-starter/
-├── pom.xml                                         # Maven 建構描述，版本 4.0.0.1
+├── pom.xml                                         # Maven 建構描述，版本 4.2.0.1
 └── src/main/
     ├── java/com/zipe/
     │   ├── autoconfiguration/
@@ -72,7 +72,8 @@ base-spring-boot-starter/
     │       │   ├── Base64Util.java                  # Base64 編解碼
     │       │   ├── DESedeUtil.java                  # 3DES/CBC/PKCS5Padding，隨機 IV（淘汰演算法）
     │       │   ├── HexUtil.java                     # byte[] ↔ Hex 字串互轉
-    │       │   └── Md5Util.java                     # MD5 雜湊（已棄用，禁用於密碼/簽章）
+    │       │   ├── Md5Util.java                     # MD5 雜湊（已棄用，禁用於密碼/簽章）
+    │       │   └── Sha256Util.java                  # SHA-256 雜湊（UTF-8，回傳 64 位小寫十六進位字串）
     │       ├── doc/
     │       │   ├── ExcelCell.java                   # 欄位 Annotation（排序、預設值、驗證）
     │       │   ├── ExcelLog.java                    # 匯入單行錯誤記錄
@@ -115,7 +116,7 @@ base-spring-boot-starter/
 | `service / impl` | 郵件發送業務邏輯，隔離 JavaMail 實作細節 |
 | `util/bean` | JSON 序列化 / Bean 屬性複製，雙引擎（Gson + Jackson），含自訂 Enum 與 Date 處理 |
 | `util/classloader` | 執行期動態載入外部 `.class` 或 JAR，用於外掛 / 熱更新場景 |
-| `util/crypto` | 策略模式加解密體系：AES-128、3DES、Base64、MD5、Hex |
+| `util/crypto` | 策略模式加解密體系：AES-128、3DES、Base64、MD5（已棄用）、SHA-256、Hex |
 | `util/doc` | Excel（Apache POI）匯入 / 匯出 與 JasperReports PDF 產生 |
 | `util/file` | 封裝 Apache Commons IO，簡化檔案增刪改查操作 |
 | `util/http` | OkHttp 3 HTTP 客戶端，單例設計，支援同步與非同步請求 |
@@ -494,7 +495,7 @@ src/main/resources/META-INF/spring/
 com.zipe.autoconfiguration.BaseAutoConfiguration
 ```
 
-這是 **Spring Boot 3.x 的自動配置機制**（取代 Spring Boot 2.x 的 `spring.factories`）。應用啟動時，`AutoConfigurationImportSelector` 掃描 classpath 上所有 JAR 的此檔案，自動將 `BaseAutoConfiguration` 加入 Configuration 候選。
+這是 **Spring Boot 現行（4.2.x）的自動配置機制**（自 Spring Boot 3.x 起取代 Spring Boot 2.x 的 `spring.factories`，現行 4.2.x 沿用）。應用啟動時，`AutoConfigurationImportSelector` 掃描 classpath 上所有 JAR 的此檔案，自動將 `BaseAutoConfiguration` 加入 Configuration 候選。
 
 ### 5.2 類別層級的條件裝配
 
@@ -508,7 +509,7 @@ public class BaseAutoConfiguration { ... }
 
 | 元素 | 作用 |
 |---|---|
-| `@AutoConfiguration` | Spring Boot 3 專用注解，確保在引用方的 `@Configuration` 之後執行 |
+| `@AutoConfiguration` | Spring Boot 4.2.x 的自動配置專用注解，確保在引用方的 `@Configuration` 之後執行 |
 | `@PropertySource("classpath:resource.properties")` | 載入 Starter 內建預設值（`velocity.dir-path=template`） |
 | `@ConditionalOnClass(...)` | 兩個 Config 類位於 Starter JAR 中，幾乎永遠成立，主要作為 classpath 守衛 |
 | `@EnableConfigurationProperties` | 啟用 `@ConfigurationProperties` 綁定，讓 Config 類可被注入 |
@@ -849,6 +850,7 @@ thread-pool:
 | OkHttp TLS 驗證 | 已移除 `TrustAllCerts`，改用平台預設信任鏈；自簽憑證請改用載入 CA 或 pinning，勿停用驗證 |
 | 3DES 改用 CBC | `DESedeUtil` 由 ECB 改為 CBC＋隨機 IV；3DES 屬淘汰演算法，新專案建議改用 `AesUtil` |
 | `Md5Util` 已棄用 | MD5 不可用於密碼或簽章；已標註 `@Deprecated` |
+| `Sha256Util` 固定 UTF-8、拒絕 null | 不沿用 `Md5Util` 的平台預設編碼與隱性 NPE：一律以 UTF-8 取位元組，輸入為 `null` 時明確拋出 `IllegalArgumentException` |
 | `MailServiceImpl` 非 `@Service` | 由 `BaseAutoConfiguration` 以 `new` 建立後以 `@Bean` 加入 Context，不支援 `@Transactional` 等 Spring AOP 代理特性 |
 | 多 SMTP 容錯切換為至少一次投遞語意 | `MailFailoverException`／切換重送無法區分「對方已收信但回報失敗」與「對方真的沒收到」，故可能重複投遞；此為機制本質限制，非程式缺陷，見 [3.2 節說明](#32-mailservice--mailserviceimpl) |
 | `DateTimeUtils` 硬編碼 UTC+8 | 非台灣時區部署需特別注意，或改為讀取 `ZoneId.systemDefault()` |
@@ -1153,7 +1155,7 @@ mail:
 本頁提供 `base-spring-boot-starter` 各項工具的實際程式碼範例，涵蓋基礎使用、進階情境與常見問題。所有範例的方法簽章均與原始碼一致。
 
 :::info 設計慣例
-- **無狀態工具**（字串、日期、`Md5Util`）以 `static` 方法呼叫。
+- **無狀態工具**（字串、日期、`Md5Util`、`Sha256Util`）以 `static` 方法呼叫。
 - **加解密工具**（`AesUtil`、`Base64Util`、`DESedeUtil`）為**實例方法**，需先 `new` 出物件再呼叫 `getEncrypt` / `getDecode`，因為它們持有金鑰狀態。
 - **有狀態服務**（`MailService`）一律透過 Spring 注入使用。
 :::
@@ -1189,7 +1191,24 @@ public class CryptoExample {
 ```
 
 :::danger Md5Util 已棄用
-`Md5Util` 已標註 `@Deprecated`。MD5 不具抗碰撞性，**禁止用於密碼雜湊或資料完整性／簽章**。密碼請改用 BCrypt／Argon2，完整性驗證請用 SHA-256 以上。僅可用於非安全用途（如產生快取鍵）。
+`Md5Util` 已標註 `@Deprecated`。MD5 不具抗碰撞性，**禁止用於密碼雜湊或資料完整性／簽章**。密碼請改用 BCrypt／Argon2，一般雜湊（快取鍵、完整性校驗等）請改用 `Sha256Util`。
+:::
+
+`Sha256Util` 以 UTF-8 編碼計算 SHA-256 雜湊值，回傳 **64 位小寫**十六進位字串；輸入為 `null` 會拋出 `IllegalArgumentException`：
+
+```java
+import com.zipe.util.crypto.Sha256Util;
+
+public class HashExample {
+
+    public void demo() {
+        String hex = Sha256Util.sha256Hex("hello"); // 64 位小寫十六進位字串
+    }
+}
+```
+
+:::note SHA-256 不適合直接用於密碼雜湊
+`Sha256Util` 缺乏加鹽與工作量調校機制，密碼雜湊請改用 BCrypt／Argon2；`Sha256Util` 適用於檔案完整性校驗、產生快取鍵等一般雜湊用途。
 :::
 
 :::tip 策略模式：CryptoUtil
@@ -1572,11 +1591,12 @@ public class PhotoLocationExample {
 
 - **AES 解密拋出例外**：請確認加解密使用相同的金鑰，且金鑰長度為 16 位元組（AES-128）。本模組的 `AesUtil` 為 AES-128/CBC/PKCS5Padding，非 AES-256。
 - **`Md5Util` 找不到 `encode` 方法**：`Md5Util` 沒有泛用的 `encode`，請依需求選用 `parseStrToMd5L32` / `parseStrToMd5U32` / `parseStrToMd5L16` / `parseStrToMd5U16`。
+- **需要雜湊但不確定該用 `Md5Util` 還是 `Sha256Util`**：`Md5Util` 已棄用且不具抗碰撞性，一般雜湊用途一律改用 `Sha256Util.sha256Hex(str)`；密碼雜湊兩者皆不適用，請改用 BCrypt／Argon2。
 - **郵件發送失敗並拋出 `AuthenticationFailedException`**：請檢查 `mail.*` 設定的帳號密碼是否正確；部分服務商需使用「應用程式密碼」。並確認已先呼叫 `mailService.setInitData()`。
 - **Velocity 找不到樣板**：確認模板檔位於 `velocity.dir-path`（預設 `template`）指定的目錄下，且呼叫 `generateContent` 前已執行對應的 `initClassPath()` / `initFilePath()` 等初始化方法。
 
 :::tip 最佳實踐
-無狀態工具（字串、日期、`Md5Util`）直接以靜態方法呼叫；加解密工具因持有金鑰須 `new` 出實例；有狀態服務（如 `MailService`）一律透過 Spring 注入，以確保設定與生命週期由容器統一管理。更深入的內部結構與擴充方式請參閱 [架構與開發指南](./architecture.md)。
+無狀態工具（字串、日期、`Md5Util`、`Sha256Util`）直接以靜態方法呼叫；加解密工具因持有金鑰須 `new` 出實例；有狀態服務（如 `MailService`）一律透過 Spring 注入，以確保設定與生命週期由容器統一管理。更深入的內部結構與擴充方式請參閱 [架構與開發指南](./architecture.md)。
 :::
 
 ---
@@ -1607,7 +1627,7 @@ public class PhotoLocationExample {
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>base-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -1630,6 +1650,7 @@ public class PhotoLocationExample {
 | `AesUtil` | `util/crypto` | AES-128/CBC/PKCS5Padding 加解密（每次隨機 IV，密文為 Base64(IV‖cipher)），支援字串與檔案 |
 | `DESedeUtil` | `util/crypto` | 3DES/CBC/PKCS5Padding 加解密工具（每次隨機 IV，輸出為 Hex(IV‖cipher)）；3DES 屬淘汰演算法，新專案建議改用 `AesUtil` |
 | `Md5Util` | `util/crypto` | MD5 雜湊（16/32 位、大小寫四種格式）；**已棄用**，禁止用於密碼或簽章 |
+| `Sha256Util` | `util/crypto` | SHA-256 雜湊（UTF-8 編碼，回傳 64 位小寫十六進位字串），一般雜湊用途請改用此類別取代 `Md5Util` |
 | `Base64Util` | `util/crypto` | Base64 編解碼工具 |
 | `HexUtil` | `util/crypto` | byte[] ↔ Hex 字串互轉 |
 | `CryptoUtil` | `util/crypto` | 策略模式加解密門面，委派給 `Crypto` 介面實作 |
@@ -1678,7 +1699,7 @@ public class PhotoLocationExample {
 ## 前置需求
 
 - 已安裝 JDK 17 以上版本。
-- 業務專案使用 Spring Boot 4.0.x。
+- 業務專案使用 Spring Boot 4.2.x。
 - 已具備可用的 Maven 環境。
 
 :::note
@@ -1705,7 +1726,7 @@ cd base-spring-boot-starter
     <dependency>
         <groupId>io.github.a09090443</groupId>
         <artifactId>base-spring-boot-starter</artifactId>
-        <version>4.0.0.1</version>
+        <version>4.2.0.1</version>
     </dependency>
 </dependencies>
 ```
@@ -2572,7 +2593,7 @@ com.zipe.autoconfiguration.DataSourceConfigAutoConfiguration
 com.zipe.autoconfiguration.DataSourceAspectAutoConfiguration
 ```
 
-Spring Boot 3.x 啟動時掃描此檔案，依序載入兩個 AutoConfiguration 類別，使 Starter 在引用方無需任何額外設定的情況下自動生效。
+Spring Boot 4.2.x 啟動時掃描此檔案，依序載入兩個 AutoConfiguration 類別，使 Starter 在引用方無需任何額外設定的情況下自動生效。
 
 ### 5.2 條件註解
 
@@ -3548,7 +3569,7 @@ public class OrderService {
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>db-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -3602,7 +3623,7 @@ public class OrderService {
 
 ## 前置需求
 
-- JDK 17 以上、Spring Boot 4.0.x。
+- JDK 17 以上、Spring Boot 4.2.x。
 - 已準備至少一組（建議兩組）可連線的資料庫。
 - 已將 `db-spring-boot-starter` 安裝至本地 Maven Repository。
 
@@ -3625,7 +3646,7 @@ cd db-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>db-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -3786,11 +3807,11 @@ public class ReportService {
 
 | 面向 | 內容 |
 |---|---|
-| 語言 | Kotlin 2.2.x |
-| 平台 | Spring Boot 4.0.0 / Java 17（bytecode target 17） |
+| 語言 | Kotlin 2.4.x |
+| 平台 | Spring Boot 4.2.0 / Java 17（bytecode target 17） |
 | 建構工具 | Gradle（Kotlin DSL，`build.gradle.kts`） |
 | 測試框架 | Kotest（`FunSpec` + `kotest-extensions-spring`） |
-| Starter 座標 | `io.github.a09090443:*-spring-boot-starter:4.0.0.1`（七個 starter） |
+| Starter 座標 | `io.github.a09090443:*-spring-boot-starter:4.2.0.1`（七個 starter） |
 
 :::note 為何另存一份 Kotlin 範例
 `starters_example` 以 Java + Maven 呈現；`example-kotlin` 則保留相同功能，改以 Kotlin 慣例（`data class`、`val/var`、null 安全、不使用 Lombok）與 Gradle 建構，作為 Kotlin 專案引入這些 Starter 的參考實作。功能本身的詳細說明請參閱[整合範例教學](../integration/index.md)，本章節聚焦於 Kotlin 版的取得、啟動與語言層面的差異。
@@ -3849,7 +3870,7 @@ example-kotlin/
 
 | 面向 | starters_example | example-kotlin |
 |---|---|---|
-| 語言 | Java 17 | Kotlin 2.2.x |
+| 語言 | Java 17 | Kotlin 2.4.x |
 | 建構工具 | Maven（`pom.xml`、`mvnw`） | Gradle Kotlin DSL（`build.gradle.kts`、`gradlew`） |
 | 測試框架 | JUnit 5 + Spring Test | Kotest（`FunSpec` + `kotest-extensions-spring` 的 `SpringExtension`） |
 | 樣板簡化 | Lombok（`@Slf4j`、`@Data` 等） | Kotlin 慣例（`val/var`、字串模板、單運算式函式），不使用 Lombok |
@@ -3860,11 +3881,11 @@ example-kotlin/
 
 ```kotlin
 plugins {
-    id("org.springframework.boot") version "4.0.0"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.2.0"
-    kotlin("plugin.spring") version "2.2.0"   // 對 @Configuration/@Component 等套用 all-open
-    kotlin("plugin.jpa") version "2.2.0"      // 對 @Entity 產生無參建構子（no-arg）
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.spring") version "2.4.21"   // 對 @Configuration/@Component 等套用 all-open
+    kotlin("plugin.jpa") version "2.4.21"      // 對 @Entity 產生無參建構子（no-arg）
 }
 
 java {
@@ -3876,11 +3897,11 @@ java {
 
 repositories {
     mavenCentral()
-    mavenLocal()   // 供解析本地 mvn install 的 4.0.0.1 Starter
+    mavenLocal()   // 供解析本地 mvn install 的 4.2.0.1 Starter
 }
 ```
 
-- **七個 Starter** 以 `io.github.a09090443:*-spring-boot-starter:4.0.0.1` 引入。
+- **七個 Starter** 以 `io.github.a09090443:*-spring-boot-starter:4.2.0.1` 引入。
 - `kotlin-reflect` 為 Spring + Kotlin 必備。
 - JSP 編譯所需的 `tomcat-embed-jasper` 以 `compileOnly` 引入（對應 Maven 的 `provided`）；H2 以 `runtimeOnly`；devtools 以 `developmentOnly`。PostgreSQL 等 JDBC 驅動已由 `db-spring-boot-starter` 內建提供，無須在此宣告。
 
@@ -3942,7 +3963,7 @@ cd zipe-spring-boot-starters
 
 ## 步驟二：取得 Starter 依賴
 
-`example-kotlin` 引用 `io.github.a09090443:*-spring-boot-starter:4.0.0.1`，`build.gradle.kts` 同時設定了 `mavenCentral()` 與 `mavenLocal()`。
+`example-kotlin` 引用 `io.github.a09090443:*-spring-boot-starter:4.2.0.1`，`build.gradle.kts` 同時設定了 `mavenCentral()` 與 `mavenLocal()`。
 
 - 若該版本已發布於 **Maven Central**，建構時會自動下載，無須額外步驟。
 - 若要以**本地原始碼**建構最新版 Starter（例如剛改過 starter 程式碼），請先於專案根目錄將七個 Starter 安裝至本地 Maven Repository，Gradle 才能透過 `mavenLocal()` 解析：
@@ -4141,8 +4162,8 @@ iam 在兩個接點覆寫 logon 預設：
 兩種做法都與 iam 的 `com.zipe.repository` 各自獨立掃描、互不影響。
 :::
 
-:::caution Spring Boot 4.0.0 套件位置
-本專案執行於 Spring Boot 4.0.0，部分 auto-configuration 已模組化。`@EntityScan` 位於 `org.springframework.boot.persistence.autoconfigure`（非舊有的 `org.springframework.boot.autoconfigure.domain`）；撰寫測試時 `HibernateJpaAutoConfiguration` 位於 `org.springframework.boot.hibernate.autoconfigure`、`DataSourceAutoConfiguration` 位於 `org.springframework.boot.jdbc.autoconfigure`，且 `@DataJpaTest` 等測試切片已不在 classpath，需改用 `@SpringBootTest` 或 `ApplicationContextRunner`。
+:::caution Spring Boot 4.x 套件位置
+本專案執行於 Spring Boot 4.2.0，自 Spring Boot 4.0 起部分 auto-configuration 已模組化。`@EntityScan` 位於 `org.springframework.boot.persistence.autoconfigure`（非舊有的 `org.springframework.boot.autoconfigure.domain`）；撰寫測試時 `HibernateJpaAutoConfiguration` 位於 `org.springframework.boot.hibernate.autoconfigure`、`DataSourceAutoConfiguration` 位於 `org.springframework.boot.jdbc.autoconfigure`，且 `@DataJpaTest` 等測試切片已不在 classpath，需改用 `@SpringBootTest` 或 `ApplicationContextRunner`。
 :::
 
 ---
@@ -4453,7 +4474,7 @@ public BasicUserServiceImpl iamUserDetailsService(PasswordEncoder passwordEncode
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>iam-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -4511,7 +4532,7 @@ public BasicUserServiceImpl iamUserDetailsService(PasswordEncoder passwordEncode
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>iam-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -4711,7 +4732,7 @@ cd zipe-spring-boot-starters
 
 ### 步驟二：取得 Starter 依賴
 
-範例引用的 Starter（`io.github.a09090443:*:4.0.0.1`）已發布於 **Maven Central**，建構時會自動下載，一般情況**無須額外步驟**。
+範例引用的 Starter（`io.github.a09090443:*:4.2.0.1`）已發布於 **Maven Central**，建構時會自動下載，一般情況**無須額外步驟**。
 
 若你想以本地原始碼建構最新版的 Starter，可於專案根目錄執行 reactor 建構，將各 Starter 安裝至本地 Maven Repository：
 
@@ -4745,7 +4766,7 @@ cd starters_example
 :::
 
 :::note 範例專案的版本獨立於主專案
-`starters_example` 未納入主專案的 Maven reactor，但已同步至目前版本：Spring Boot `4.0.0`、`zipe.spring.starter.version` 為 `4.0.0.1`，Starter 座標為 `io.github.a09090443`（發布於 Maven Central）。實際引入時請以你採用的發布版本為準。
+`starters_example` 未納入主專案的 Maven reactor，但已同步至目前版本：Spring Boot `4.2.0`、`zipe.spring.starter.version` 為 `4.2.0.1`，Starter 座標為 `io.github.a09090443`（發布於 Maven Central）。實際引入時請以你採用的發布版本為準。
 :::
 
 :::info 其他範例專案
@@ -5099,7 +5120,7 @@ PostgreSQL 驅動（`org.postgresql:postgresql`）已由 `db-spring-boot-starter
 
 ```xml
 <properties>
-    <zipe.spring.starter.version>4.0.0.1</zipe.spring.starter.version>
+    <zipe.spring.starter.version>4.2.0.1</zipe.spring.starter.version>
 </properties>
 
 <dependencies>
@@ -6307,11 +6328,11 @@ CXF 會根據介面與實作上的 JAX-WS 注解（`@WebService`、`@WebMethod`�
 | 項目 | 需求版本 |
 |---|---|
 | **Java** | 17 以上（建議使用 JDK 17 LTS） |
-| **Spring Boot** | 4.0.x |
+| **Spring Boot** | 4.2.x |
 | **建構工具** | Maven 3.8+ |
 
 :::note 為什麼是 Java 17？
-Spring Boot 3.x 系列已將最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
+自 Spring Boot 3.x 起，最低 Java 版本要求提升至 17，並全面改用 Jakarta EE 9+ 命名空間（`jakarta.*`）；本套件現行使用的 Spring Boot 4.2.x 沿用 Java 17 基準與 `jakarta.*` 命名空間。若您的專案仍使用 Java 8 或 `javax.*` 命名空間，請先完成升級再引入本套件。
 :::
 
 ## 快速引入
@@ -6338,7 +6359,7 @@ cd base-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>base-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -6392,7 +6413,7 @@ cd starters_example
 
 ```
 job-spring-boot-starter/
-├── pom.xml                                              # groupId=io.github.a09090443, version=4.0.0.1
+├── pom.xml                                              # groupId=io.github.a09090443, version=4.2.0.1
 └── src/main/
     ├── java/com/zipe/
     │   ├── Application.java                             # 模組內建獨立啟動入口（開發/測試用）
@@ -6758,7 +6779,7 @@ QuartzJobFactory extends QuartzJobBean
 
 ### 5.1 SPI 入口
 
-Spring Boot 3.x 啟動時掃描所有 jar 中的以下檔案：
+Spring Boot 4.2.x 啟動時掃描所有 jar 中的以下檔案：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
@@ -7790,7 +7811,7 @@ curl -X POST http://localhost:8080/quartz/register \
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>job-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -7835,7 +7856,7 @@ curl -X POST http://localhost:8080/quartz/register \
 
 ## 前置需求
 
-- JDK 17 以上、Spring Boot 4.0.x。
+- JDK 17 以上、Spring Boot 4.2.x。
 - 已將 `job-spring-boot-starter` 安裝至本地 Maven Repository。
 - 若使用 JDBC 模式，需準備一組資料庫並建立 Quartz 資料表。
 
@@ -7856,7 +7877,7 @@ cd job-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>job-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -8390,7 +8411,7 @@ SecurityConfiguration
 
 ### 5.1 Auto-Configuration 入口
 
-Spring Boot 3.x 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 作為自動配置的註冊機制（取代舊版 `spring.factories`）。
+Spring Boot 4.2.x 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 作為自動配置的註冊機制（自 Spring Boot 3.x 起取代舊版 `spring.factories`，現行 4.2.x 沿用）。
 
 本模組的註冊檔內容：
 
@@ -8830,7 +8851,7 @@ setUseForward(false);  // 不可改為 true，否則 failure-uri 撞 /login 時�
 
 ### 依賴版本一致性
 
-- 模組依賴 `base-spring-boot-starter:4.0.0.1`（`LdapUtil` 來源），兩者版本需同步更新
+- 模組依賴 `base-spring-boot-starter:4.2.0.1`（`LdapUtil` 來源），兩者版本需同步更新
 - `spring-security-test` 為 test scope，不傳遞至引用方
 - `spring-boot-configuration-processor` 為 optional，不傳遞至引用方
 
@@ -9682,7 +9703,7 @@ security:
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>logon-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -9746,7 +9767,7 @@ security:
 
 ## 前置需求
 
-- JDK 17 以上、Spring Boot 4.0.x。
+- JDK 17 以上、Spring Boot 4.2.x。
 - 已將 `logon-spring-boot-starter` 安裝至本地 Maven Repository。
 - 選定驗證模式：`basic`（開發測試）、`ldap`（企業 AD）或 `custom`（業務資料庫）。
 
@@ -9767,7 +9788,7 @@ cd logon-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>logon-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -10323,7 +10344,7 @@ com.zipe.autoconfiguration.CxfConfigAutoConfiguration
 com.zipe.autoconfiguration.WebServiceRegisterAutoConfiguration
 ```
 
-Spring Boot 3.x 在應用程式啟動時掃描此檔，將兩個類別加入自動配置流程。**業務專案不需要任何 `@Import` 或 `@ComponentScan`**，只需引入 Maven 依賴即可啟用。
+Spring Boot 4.2.x 在應用程式啟動時掃描此檔，將兩個類別加入自動配置流程。**業務專案不需要任何 `@Import` 或 `@ComponentScan`**，只需引入 Maven 依賴即可啟用。
 
 ---
 
@@ -10789,7 +10810,7 @@ WSDL URL 由以下兩部分組成：
 
 ### 發布服務端點
 
-以下示範定義一個訂單服務介面並完成發布。**服務介面需使用 `jakarta.jws.*` 命名空間**（Spring Boot 3.x）。
+以下示範定義一個訂單服務介面並完成發布。**服務介面需使用 `jakarta.jws.*` 命名空間**（Spring Boot 4.2.x）。
 
 ```java
 // OrderService.java
@@ -11109,7 +11130,7 @@ LoggingFeature 會將完整 SOAP 訊息輸出至日誌，可能包含帳號密�
 - **客戶端解析失敗**：多半是命名空間不一致，請核對服務端介面與客戶端 WSDL 的 `targetNamespace`。
 - **CDATA 內容仍被跳脫**：確認 JAXB 模型 getter 上有 `@XmlJavaTypeAdapter(CdataAdapter.class)`；CDATA 攔截器已自動掛載，不需額外設定。
 - **認證未生效**：注意 `WebServiceClientUtil.invoke(username, password)` 目前存在 `isBlank` 邏輯反向的 bug，請改用手動方式將 `ClientLoginInterceptor` 加入 `client.getOutInterceptors()`。
-- **`javax` / `jakarta` 類別找不到**：Spring Boot 3.x 須使用 `jakarta.jws.*`，請移除舊版 `javax` 相依，並確認 CXF 版本為 4.0.x。
+- **`javax` / `jakarta` 類別找不到**：Spring Boot 4.x 須使用 `jakarta.jws.*`，請移除舊版 `javax` 相依，並確認 CXF 版本為 4.2.x（本專案使用 4.2.5）。
 - **`UserServiceImpl` 被業務專案掃描到**：本 starter jar 內含示範用的 `UserServiceImpl`（帶有 `@Component`），若業務專案的 component scan 範圍涵蓋 `com.zipe`，可能被自動掃描到。請將業務專案的 scan 範圍限縮至自身套件，或使用 `@ComponentScan(excludeFilters = ...)` 排除。
 
 :::tip 最佳實踐
@@ -11142,7 +11163,7 @@ LoggingFeature 會將完整 SOAP 訊息輸出至日誌，可能包含帳號密�
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>web-service-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -11186,12 +11207,12 @@ LoggingFeature 會將完整 SOAP 訊息輸出至日誌，可能包含帳號密�
 
 ## 前置需求
 
-- JDK 17 以上、Spring Boot 4.0.x。
+- JDK 17 以上、Spring Boot 4.2.x。
 - 已將 `web-service-spring-boot-starter` 安裝至本地 Maven Repository。
 - 對 SOAP / WSDL 有基本認識。
 
 :::note
-Spring Boot 3.x 已改用 `jakarta.jws.*` 命名空間，請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
+自 Spring Boot 3.x 起已改用 `jakarta.jws.*` 命名空間，現行 4.2.x 沿用；請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
 :::
 
 ## Step 1：安裝模組
@@ -11207,7 +11228,7 @@ cd web-service-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>web-service-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -11345,7 +11366,7 @@ SOAP 客戶端與服務端的 `targetNamespace` 需一致。若由外部 WSDL �
 
 ```
 web-spring-boot-starter/
-├── pom.xml                                          # 模組建構定義（Spring Boot 4.0.0，Java 17）
+├── pom.xml                                          # 模組建構定義（Spring Boot 4.2.0，Java 17）
 └── src/main/
     ├── java/com/zipe/
     │   ├── Application.java                         # 內建獨立執行入口（開發/測試用）
@@ -11397,7 +11418,7 @@ web-spring-boot-starter/
 |---|---|
 | `advice` | 使用 Spring `ResponseBodyAdvice` 攔截標有 `@ResponseResultBody` 的回傳值，包裝成 `Result<T>`；同時以 `@ExceptionHandler` 統一處理 `ResultException` 及其他未知例外 |
 | `annotation` | 定義 `@ResponseResultBody` 複合注解；因其 meta-annotation 包含 `@ResponseBody`，標注後同時使方法成為 JSON 回應 |
-| `autoconfiguration` | Spring Boot 3.x AutoConfiguration 三個入口類別；透過條件注解決定是否啟用 JSP / Thymeleaf / Tomcat 客製化 |
+| `autoconfiguration` | Spring Boot 4.2.x AutoConfiguration 三個入口類別；透過條件注解決定是否啟用 JSP / Thymeleaf / Tomcat 客製化 |
 | `base/controller` | 抽象基礎類別，注入 `MessageSource` 與 `Environment`；子類別必須實作 `initPage()` 以強制提供首頁路由 |
 | `config` | `@ConfigurationProperties` 屬性綁定 POJO；分為四個獨立設定組，由 `WebPropertyConfig` 聚合 |
 | `controller` | 隨 Starter 打包的範例 Controller；`RestfulController` 示範 `@ResponseResultBody` 各種回傳型別；`WebController` 示範視圖跳轉 |
@@ -11702,7 +11723,7 @@ sequenceDiagram
 
 ### 5.1 登記檔
 
-Spring Boot 3.x 透過讀取以下檔案自動載入 AutoConfiguration 類別（無需 `@SpringBootApplication` 手動掃描）：
+Spring Boot 4.2.x 透過讀取以下檔案自動載入 AutoConfiguration 類別（無需 `@SpringBootApplication` 手動掃描）：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
@@ -12677,7 +12698,7 @@ GET /api/events?startDate=1717200000000&endDate=1717286400000
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>web-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 
@@ -12722,7 +12743,7 @@ GET /api/events?startDate=1717200000000&endDate=1717286400000
 
 ## 前置需求
 
-- JDK 17 以上、Spring Boot 4.0.x。
+- JDK 17 以上、Spring Boot 4.2.x。
 - 已將 `web-spring-boot-starter` 安裝至本地 Maven Repository。
 
 :::note JSP 與 Thymeleaf 共存注意事項
@@ -12742,7 +12763,7 @@ cd web-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>web-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 

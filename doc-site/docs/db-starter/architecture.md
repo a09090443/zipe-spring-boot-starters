@@ -456,7 +456,7 @@ com.zipe.autoconfiguration.DataSourceConfigAutoConfiguration
 com.zipe.autoconfiguration.DataSourceAspectAutoConfiguration
 ```
 
-Spring Boot 3.x 啟動時掃描此檔案，依序載入兩個 AutoConfiguration 類別，使 Starter 在引用方無需任何額外設定的情況下自動生效。
+Spring Boot 4.2.x 啟動時掃描此檔案，依序載入兩個 AutoConfiguration 類別，使 Starter 在引用方無需任何額外設定的情況下自動生效。
 
 ### 5.2 條件註解
 

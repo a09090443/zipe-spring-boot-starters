@@ -15,7 +15,7 @@ description: 從引入依賴到以資料庫帳號登入並以權限保護端點�
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>iam-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 

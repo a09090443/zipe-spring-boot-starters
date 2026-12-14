@@ -10,12 +10,12 @@ sidebar_position: 2
 
 ## 前置需求
 
-- JDK 17 以上、Spring Boot 4.0.x。
+- JDK 17 以上、Spring Boot 4.2.x。
 - 已將 `web-service-spring-boot-starter` 安裝至本地 Maven Repository。
 - 對 SOAP / WSDL 有基本認識。
 
 :::note
-Spring Boot 3.x 已改用 `jakarta.jws.*` 命名空間，請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
+自 Spring Boot 3.x 起已改用 `jakarta.jws.*` 命名空間，現行 4.2.x 沿用；請確認服務介面使用的是 `jakarta` 而非舊版 `javax` 套件。
 :::
 
 ## Step 1：安裝模組
@@ -31,7 +31,7 @@ cd web-service-spring-boot-starter
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>web-service-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 

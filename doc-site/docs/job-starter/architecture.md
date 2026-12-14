@@ -26,7 +26,7 @@ sidebar_position: 5
 
 ```
 job-spring-boot-starter/
-├── pom.xml                                              # groupId=io.github.a09090443, version=4.0.0.1
+├── pom.xml                                              # groupId=io.github.a09090443, version=4.2.0.1
 └── src/main/
     ├── java/com/zipe/
     │   ├── Application.java                             # 模組內建獨立啟動入口（開發/測試用）
@@ -392,7 +392,7 @@ QuartzJobFactory extends QuartzJobBean
 
 ### 5.1 SPI 入口
 
-Spring Boot 3.x 啟動時掃描所有 jar 中的以下檔案：
+Spring Boot 4.2.x 啟動時掃描所有 jar 中的以下檔案：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports

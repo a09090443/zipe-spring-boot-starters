@@ -30,7 +30,7 @@ sidebar_position: 5
 
 ```
 web-spring-boot-starter/
-├── pom.xml                                          # 模組建構定義（Spring Boot 4.0.0，Java 17）
+├── pom.xml                                          # 模組建構定義（Spring Boot 4.2.0，Java 17）
 └── src/main/
     ├── java/com/zipe/
     │   ├── Application.java                         # 內建獨立執行入口（開發/測試用）
@@ -82,7 +82,7 @@ web-spring-boot-starter/
 |---|---|
 | `advice` | 使用 Spring `ResponseBodyAdvice` 攔截標有 `@ResponseResultBody` 的回傳值，包裝成 `Result<T>`；同時以 `@ExceptionHandler` 統一處理 `ResultException` 及其他未知例外 |
 | `annotation` | 定義 `@ResponseResultBody` 複合注解；因其 meta-annotation 包含 `@ResponseBody`，標注後同時使方法成為 JSON 回應 |
-| `autoconfiguration` | Spring Boot 3.x AutoConfiguration 三個入口類別；透過條件注解決定是否啟用 JSP / Thymeleaf / Tomcat 客製化 |
+| `autoconfiguration` | Spring Boot 4.2.x AutoConfiguration 三個入口類別；透過條件注解決定是否啟用 JSP / Thymeleaf / Tomcat 客製化 |
 | `base/controller` | 抽象基礎類別，注入 `MessageSource` 與 `Environment`；子類別必須實作 `initPage()` 以強制提供首頁路由 |
 | `config` | `@ConfigurationProperties` 屬性綁定 POJO；分為四個獨立設定組，由 `WebPropertyConfig` 聚合 |
 | `controller` | 隨 Starter 打包的範例 Controller；`RestfulController` 示範 `@ResponseResultBody` 各種回傳型別；`WebController` 示範視圖跳轉 |
@@ -387,7 +387,7 @@ sequenceDiagram
 
 ### 5.1 登記檔
 
-Spring Boot 3.x 透過讀取以下檔案自動載入 AutoConfiguration 類別（無需 `@SpringBootApplication` 手動掃描）：
+Spring Boot 4.2.x 透過讀取以下檔案自動載入 AutoConfiguration 類別（無需 `@SpringBootApplication` 手動掃描）：
 
 ```
 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports

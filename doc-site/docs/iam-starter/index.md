@@ -36,7 +36,7 @@ description: 以資料庫儲存帳號／群組／權限的身分與授權管理 
 <dependency>
     <groupId>io.github.a09090443</groupId>
     <artifactId>iam-spring-boot-starter</artifactId>
-    <version>4.0.0.1</version>
+    <version>4.2.0.1</version>
 </dependency>
 ```
 

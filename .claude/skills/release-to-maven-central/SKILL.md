@@ -16,7 +16,7 @@ description: Use when asked to publish, release, or deploy zipe-spring-boot-star
 ## 版本與 tag 規則
 
 - tag 格式：`v<版本>` 或 `<版本>`（開頭 `v` 會自動去除）。
-- 版本沿用 `<SpringBoot 版本>.<流水號>`，例如 `v4.0.0.1`、`v3.5.14.1`。
+- 版本沿用 `<SpringBoot 版本>.<流水號>`，例如 `v4.2.0.1`、`v3.5.14.1`。
 - **tag 名即發布版本**：workflow 於 build 前以 tag 覆寫各模組版本（`versions:set`），故 `pom.xml` 不必先手動改版；發布後會把該版本回寫預設分支（pom 已是該版本則略過）。
 
 ## 執行順序
@@ -32,7 +32,7 @@ description: Use when asked to publish, release, or deploy zipe-spring-boot-star
    - 合併 `develop` → `master`：先 `git checkout master && git pull`，再 `git merge develop`（若已分叉用一般／`--no-ff` 合併，不可硬 `--ff-only`），`git push origin master`。
 4. **向使用者確認後**建立 Release 觸發發布（不可逆）：
    ```bash
-   gh release create v4.0.0.1 --target master --title "v4.0.0.1" --notes "<發布摘要>"
+   gh release create v4.2.0.1 --target master --title "v4.2.0.1" --notes "<發布摘要>"
    ```
 5. **監看 workflow** 直到成功：
    ```bash
